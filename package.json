@@ -2,7 +2,17 @@
 {
   "type": "module",
   "scripts": {
-    "build:ts": "tsc"
+    "build:ts": "tsc",
+    "test": "playwright test --project=chromium",
+    "test:ui": "playwright test tests/ui --project=chromium",
+    "test:api": "playwright test tests/api --project=chromium",
+    "test:integration": "playwright test tests/integration --project=chromium",
+    "test:smoke": "playwright test --grep @smoke --project=chromium",
+    "test:regression": "playwright test --grep @regression --project=chromium",
+    "test:e2e": "playwright test --grep @e2e --project=chromium",
+    "test:cross-browser": "playwright test tests/ui/browser-compatibility.spec.ts",
+    "test:all-projects": "playwright test",
+    "test:report": "playwright show-report"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",

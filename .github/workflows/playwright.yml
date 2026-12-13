@@ -1,0 +1,82 @@
+name: ChildServe Playwright QA Pipeline
+
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: 'Suite to execute'
+        required: true
+        default: 'smoke'
+        type: choice
+        options:
+          - smoke
+          - regression
+          - api
+          - all
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  typecheck:
+    name: TypeScript Static Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run build:ts
+
+  playwright-tests:
+    name: Playwright Automation (${{ github.event.inputs.suite || 'smoke' }})
+    needs: typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OPENEMR_BASE_URL: ${{ vars.OPENEMR_BASE_URL || 'https://demo.openemr.io/openemr/' }}
+      OPENEMR_USERNAME: ${{ secrets.OPENEMR_USERNAME || 'admin' }}
+      OPENEMR_PASSWORD: ${{ secrets.OPENEMR_PASSWORD || 'pass' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium firefox webkit
+
+      - name: Run Smoke Suite
+        if: ${{ (github.event.inputs.suite || 'smoke') == 'smoke' }}
+        run: npm run test:smoke
+
+      - name: Run Regression Suite
+        if: ${{ github.event.inputs.suite == 'regression' }}
+        run: npm run test:regression
+
+      - name: Run API Suite
+        if: ${{ github.event.inputs.suite == 'api' }}
+        run: npm run test:api
+
+      - name: Run Full Cross-Browser Suite
+        if: ${{ github.event.inputs.suite == 'all' }}
+        run: npm run test:all-projects
+
+      - name: Upload Playwright HTML Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-html-report
+          path: playwright-report/
+          retention-days: 14
+
+      - name: Upload Test Results & Traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-test-results
+          path: test-results/
+          retention-days: 14

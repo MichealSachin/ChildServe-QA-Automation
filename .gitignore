@@ -6,3 +6,11 @@ node_modules/
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
+# Playwright MCP runtime output
+.playwright-mcp/
+debug.log
+# TypeScript generated files
+Automation/TypeScript/TypeScript-Fundamentals.js
+Automation/TypeScript/TypeScript-Fundamentals.js.map
+Automation/TypeScript/TypeScript-Fundamentals.d.ts
+Automation/TypeScript/TypeScript-Fundamentals.d.ts.map

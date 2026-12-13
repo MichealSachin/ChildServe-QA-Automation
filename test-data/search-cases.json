@@ -1,0 +1,53 @@
+[
+  {
+    "id": "DDT-001",
+    "description": "Valid synthetic External ID returns matching patient",
+    "searchType": "externalId",
+    "query": "37",
+    "exactMatch": true,
+    "expectMatch": true,
+    "expectedText": "Abernathy"
+  },
+  {
+    "id": "DDT-002",
+    "description": "Valid secondary External ID returns matching patient",
+    "searchType": "externalId",
+    "query": "1",
+    "exactMatch": true,
+    "expectMatch": true,
+    "expectedText": "Belford"
+  },
+  {
+    "id": "DDT-003",
+    "description": "Valid partial last name returns matching patient",
+    "searchType": "name",
+    "query": "Aberna",
+    "exactMatch": false,
+    "expectMatch": true,
+    "expectedText": "Abernathy"
+  },
+  {
+    "id": "DDT-004",
+    "description": "Nonexistent alphanumeric ID returns zero matches",
+    "searchType": "externalId",
+    "query": "CHILDSERVE_NONEXISTENT_999999",
+    "exactMatch": true,
+    "expectMatch": false
+  },
+  {
+    "id": "DDT-005",
+    "description": "Negative numeric boundary ID returns zero matches",
+    "searchType": "externalId",
+    "query": "-999999",
+    "exactMatch": true,
+    "expectMatch": false
+  },
+  {
+    "id": "DDT-006",
+    "description": "Special characters only input returns zero matches safely",
+    "searchType": "externalId",
+    "query": "!@#$%^&*()",
+    "exactMatch": true,
+    "expectMatch": false
+  }
+]
